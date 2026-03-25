@@ -30,3 +30,5 @@ module.exports({
 })
 
 npm install dotenv
+npm i cors
+npm i json

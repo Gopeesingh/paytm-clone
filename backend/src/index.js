@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import express from "express";
 import mongoose from 'mongoose';
+const cors = require("cors")
 import { userRouter } from './routes/user.js';
-
 const app = express();
+
+app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {

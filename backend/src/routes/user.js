@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { userModel } from '../db/index.js';
 import jwt from 'jsonwebtoken';
 import { JWT_USER_PASSWORD } from '../config.js';
+import { useMiddleware } from '../middleware/user.js'
 
 const userRouter = Router();
 
@@ -19,7 +20,7 @@ const signinBodySchema = z.object({
     password: z.string().min(6).max(15)
 });
 
-userRouter.post('/signup', async (req: any, res: any) => {
+userRouter.post('/signup', async () => {
     const parsed = signupBodySchema.safeParse(req.body);
     if (!parsed.success) {
         return res.status(400).json({
@@ -42,7 +43,7 @@ userRouter.post('/signup', async (req: any, res: any) => {
     });
 });
 
-userRouter.post('/signin', async (req: any, res: any) => {
+userRouter.post('/signin', async () => {
     const parsed = signinBodySchema.safeParse(req.body);
     if (!parsed.success) {
         return res.status(400).json({
@@ -81,5 +82,41 @@ userRouter.post('/signin', async (req: any, res: any) => {
 
     return res.json({ token });
 });
+
+userRouter.put('/', useMiddleware, async(req, res) => {
+    const { success } = updateBody.safeParse(req.body)
+    if(!success){
+        res.status.(411).json({
+            message: 'Error while updateing Information'
+        })
+    }
+    await user.updateOne(req.body, {
+        id : req.userId
+    })
+    res.json({
+        message: 'updated successfully'
+    })
+})
+
+userRouter.get('/bulk', async (req, res) => {
+    const filter = req.query.filter || "";
+
+    const users = await User.find({
+        $or: [{
+            firstName: {
+                "$regex": filter
+            }
+        }]
+    })
+
+    res.json({
+        user: users.map(user => ({
+            username: user.username,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            _id: user._id
+        }))
+    })
+})
 
 export { userRouter };
